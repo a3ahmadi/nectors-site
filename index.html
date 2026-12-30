@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Nectors</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./demo.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></symbol>
+  </svg>
+  <header>
+    <a class="brand" href="./"><img src="./mark.svg" alt="" width="39" height="39">Nectors</a>
+    <nav hidden>
+      <button id="open-tweet"><svg aria-hidden="true"><use href="#plus"/></svg>Set Tweet</button>
+      <button id="open-settings" aria-label="Settings" title="Settings">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 6 0 0 1 15 0"/></svg>
+      </button>
+    </nav>
+  </header>
+  <main>
+    <section id="join">
+      <div class="join-content">
+        <svg class="orbit" viewBox="-130 -85 260 170" aria-hidden="true"></svg>
+        <h1>Join with X username</h1>
+        <form id="join-form" novalidate>
+          <label class="field">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="x-logo"><path d="M18.9 2H22l-7.7 8.8L23.4 23h-7.1l-5.6-7.4L4.2 23H1l8.2-9.4L.5 2h7.3l5.1 6.8zM17.4 21h2L6.7 3.9H4.6z"/></svg>
+            <input id="username" aria-label="X username" placeholder="@username" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="join-error">
+          </label>
+          <p role="alert" id="join-error"></p>
+          <button type="submit">Done<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+        </form>
+      </div>
+    </section>
+    <section id="home" hidden>
+      <h1>Home</h1>
+      <div id="feed"></div>
+      <div id="empty" hidden>
+        <h2>No tweets yet</h2>
+        <p>Use Set Tweet to share your first tweet.</p>
+      </div>
+    </section>
+  </main>
+  <template id="tweet-row">
+    <article>
+      <div class="author">
+        <h2 dir="auto"></h2>
+        <p></p>
+      </div>
+      <a target="_blank" rel="noopener noreferrer">Link<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      <button>Done</button>
+    </article>
+  </template>
+  <dialog id="settings" aria-labelledby="settings-heading">
+    <button class="dismiss" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <h2 id="settings-heading">Settings</h2>
+    <form novalidate>
+      <label>X username<input id="handle" readonly></label>
+      <label>Name<input id="name" placeholder="Your name" maxlength="40" autocomplete="nickname" autofocus required aria-describedby="name-error"></label>
+      <p role="alert" id="name-error"></p>
+      <button type="submit">Save</button>
+    </form>
+    <a href="./" class="switch">Switch account</a>
+  </dialog>
+  <dialog id="tweet" aria-labelledby="tweet-heading">
+    <button class="dismiss" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <h2 id="tweet-heading">Set Tweet</h2>
+    <form novalidate>
+      <label class="field">
+        <svg aria-hidden="true"><use href="#link"/></svg>
+        <input id="url" aria-label="Tweet link" type="url" inputmode="url" placeholder="Share your tweet" autocomplete="off" spellcheck="false" required autofocus aria-describedby="url-error">
+      </label>
+      <p role="alert" id="url-error"></p>
+      <button type="submit">Submit</button>
+    </form>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="question">
+    <button class="dismiss" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <h2 id="question">Did you engage with this tweet?</h2>
+    <p role="alert"></p>
+    <div class="answers">
+      <button class="dismiss" autofocus>No</button>
+      <button id="yes">Yes</button>
+    </div>
+  </dialog>
+</body>
+</html>
