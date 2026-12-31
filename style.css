@@ -52,14 +52,14 @@ header {
 .brand { gap: 9px; font-size: 28px; font-weight: 700; letter-spacing: -.055em; }
 nav { gap: 12px; }
 nav button { height: 44px; padding: 0 20px; font-size: 15px; gap: 6px; }
-#open-settings, article a, .answers .dismiss {
+#account-button, article a, .answers .dismiss {
   color: white;
   background: transparent;
   border: 1.5px solid white;
 }
-#open-settings { width: 44px; padding: 0; }
-#open-settings svg { width: 23px; height: 23px; }
-#open-settings:hover, article a:hover, .answers .dismiss:hover { background: #333; }
+#account-button { width: 44px; padding: 0; }
+#account-button svg { width: 23px; height: 23px; }
+#account-button:hover, article a:hover, .answers .dismiss:hover { background: #333; }
 
 #join {
   min-height: calc(100svh - var(--bar) - var(--top));
@@ -68,13 +68,7 @@ nav button { height: 44px; padding: 0 20px; font-size: 15px; gap: 6px; }
   padding: 32px 0 calc(32px + min(8vh, 86px));
 }
 .join-content { width: min(100%, 410px); min-width: 0; text-align: center; }
-.orbit {
-  display: block;
-  margin: 0 auto clamp(22px, 3.7vh, 38px);
-  width: min(66%, 28vh, 246px);
-  height: auto;
-  stroke-width: 1.32;
-}
+
 h1 { font-size: clamp(26px, 7.5vw, 36px); letter-spacing: -.055em; line-height: 1.15; }
 form { display: grid; gap: 14px; margin-top: 28px; }
 .field, form button, dialog label > input {
@@ -94,7 +88,7 @@ form button { font-size: 18px; gap: 10px; }
 [role=alert] { text-align: left; font-size: 14px; line-height: 1.4; color: #b51c1c; }
 dialog [role=alert] { color: #ffabab; }
 
-#home { max-width: 840px; margin: clamp(44px, 9vh, 96px) auto; }
+#home, #points, #leaderboard { max-width: 840px; margin: clamp(44px, 9vh, 96px) auto; }
 #feed { margin-top: 26px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 15px; }
 article { padding: 22px 24px 22px 30px; border-radius: 18px; gap: 12px; }
 .author { margin-right: auto; min-width: 0; }
@@ -104,7 +98,7 @@ article { padding: 22px 24px 22px 30px; border-radius: 18px; gap: 12px; }
 article a, article button { width: 98px; height: 44px; flex-shrink: 0; gap: 5px; }
 article svg { width: 17px; height: 17px; }
 #empty { text-align: center; margin: 14vh auto 0; }
-#empty .orbit { width: 172px; }
+
 #empty h2 { font-size: 27px; letter-spacing: -.045em; }
 #empty p { margin-top: 10px; color: #666; line-height: 1.5; }
 
@@ -133,12 +127,11 @@ dialog form { margin-top: 26px; }
 dialog .field, dialog label > input, dialog form button { border: 1.5px solid white; border-radius: 13px; }
 dialog .field { padding: 0 16px; gap: 12px; }
 dialog form button { font-size: 17px; }
-#settings label { font-size: 14px; line-height: 1.4; }
-#settings input { display: block; padding: 0 16px; margin-top: 7px; }
-#settings input:read-only { color: #ccc; background: #202020; border-color: #444; }
-#settings button[type=submit] { margin-top: 6px; }
+#profile input { display: block; padding: 0 16px; }
+#profile input:read-only { color: #ccc; background: #202020; border-color: #444; }
+#profile button[type=submit] { margin-top: 6px; }
 .switch { display: block; width: fit-content; margin: 22px auto 0; font-size: 14px; color: #ccc; }
-.switch:hover { text-decoration: underline; }
+#mode:hover { text-decoration: underline; }
 #confirm h2 { max-width: 295px; line-height: 1.18; }
 .answers { gap: 14px; margin-top: 28px; }
 .answers button { flex: 1; border-radius: 13px; height: 50px; }
@@ -149,10 +142,10 @@ dialog form button { font-size: 17px; }
   .brand img { width: 30px; height: 30px; }
   nav { gap: 8px; }
   nav button { height: 38px; font-size: 14px; padding: 0 13px; gap: 4px; }
-  #open-settings { width: 38px; }
-  #open-settings svg, nav button svg { width: 18px; height: 18px; }
+  #account-button { width: 38px; }
+  #account-button svg, nav button svg { width: 18px; height: 18px; }
   .join-content { width: min(100% - 12px, 410px); }
-  .orbit { width: min(60%, 28vh); }
+
   form { margin-top: 24px; }
   .field { padding: 0 16px; }
   article { padding: 18px 14px 18px 18px; gap: 8px; border-radius: 15px; }
@@ -170,3 +163,79 @@ dialog form button { font-size: 17px; }
   .author { width: 100%; margin-bottom: 6px; }
   article a, article button { flex: 1; }
 }
+.brand img { filter: invert(1) contrast(1.25); mix-blend-mode: screen; transform: translateY(5%) scale(1.16); }
+.pages, .modes, .stats { display: flex; align-items: center; gap: 8px; }
+.pages { margin-right: 18px; }
+.pages a { padding: 12px 15px; color: #bbb; font-size: 15px; font-weight: 600; letter-spacing: -.025em; }
+.pages a:hover, .pages a[aria-current] { color: white; background: #292929; border-radius: 40px; }
+.account { position: relative; }
+#menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 12px);
+  width: 158px;
+  background: var(--ink);
+  padding: 7px;
+  border-radius: 18px;
+  box-shadow: 0 6px 24px #0002;
+  z-index: 2;
+}
+#menu button { width: 100%; justify-content: start; background: transparent; color: white; border-radius: 12px; }
+#menu button:hover { background: #292929; }
+#profile label, #auth label { font-size: 14px; line-height: 1.4; }
+#auth #identity { display: block; padding: 0 16px; color: #ccc; background: #202020; border-color: #444; }
+.field.password { margin-top: -7px; padding-right: 4px; }
+#eye { border: 0; background: transparent; color: white; width: 44px; height: 44px; flex-shrink: 0; }
+#eye:hover { background: #222; }
+#mode { color: white; background: transparent; padding: 6px; }
+#notice, #cost { font-size: 14px; line-height: 1.5; color: #ccc; }
+#cost { margin-top: 20px; }
+.modes { margin-right: 40px; }
+.modes button { padding: 11px 18px; font-size: 16px; background: #222; color: white; }
+.modes [aria-pressed=true] { color: black; background: white; }
+#logout h2 { line-height: 1.2; margin-right: 0; }
+.pinned { box-shadow: inset 0 0 0 2px #050505, inset 0 0 0 5px white; }
+.pinned small { display: inline-block; font-size: 12px; font-weight: bold; margin-bottom: 7px; }
+.stats { gap: 14px; margin: 26px 0 36px; align-items: stretch; }
+.stats div { background: var(--ink); color: #ccc; border-radius: 18px; padding: 26px; flex: 1; }
+.stats strong { display: block; margin-top: 12px; color: white; font-size: 36px; letter-spacing: -.04em; }
+ol, ul { padding: 0; margin: 22px 0; border: 1px solid #ddd; border-radius: 18px; overflow: hidden; }
+li { display: flex; gap: 18px; padding: 20px 24px; align-items: center; letter-spacing: -.02em; }
+li + li { border-top: 1px solid #ddd; }
+li b { width: 40px; }
+li div { min-width: 0; overflow-wrap: anywhere; }
+li > strong { margin-left: auto; white-space: nowrap; }
+li p { color: #666; margin-top: 5px; font-size: 14px; }
+li a { font-weight: bold; text-decoration: underline; text-underline-offset: 3px; }
+.current { background: var(--ink); color: white; }
+@media(max-width: 800px) {
+  header:has(nav:not([hidden])) { height: auto; min-height: 62px; border-radius: 30px; flex-wrap: wrap; padding: 11px 13px 10px 18px; row-gap: 10px; }
+  nav { display: contents; }
+  #menu button { height: 44px; padding-left: 15px; }
+  .brand { margin-right: auto; font-size: 21px; gap: 5px; }
+  .brand img { width: 30px; height: 30px; }
+  #open-tweet { margin-right: 8px; font-size: 14px; padding: 0 12px; }
+  .pages { order: 1; width: 100%; justify-content: space-around; margin: 0; border-top: 1px solid #333; padding-top: 8px; gap: 0; }
+  .pages a { font-size: 14px; padding: 10px; }
+  .stats div { padding: 18px 14px; font-size: 14px; }
+  .stats strong { font-size: 28px; }
+  li { padding: 16px 12px; gap: 8px; font-size: 14px; }
+  li b { width: auto; }
+  .modes button { padding: 10px 13px; font-size: 15px; }
+  .pinned small { font-size: 11px; }
+}
+@media(max-width: 380px) {
+  #open-tweet svg { display: none; }
+  .brand { font-size: 18px; }
+  .pages a { padding: 9px 6px; }
+  .stats div { padding: 14px 8px; font-size: 12px; }
+}
+#auth form label, #profile label { display: grid; gap: 7px; }
+
+#menu button:focus-visible { outline-offset: -2px; }
+#auth form, #profile form { grid-template-columns: minmax(0, 1fr); }
+#auth .password input { flex: 1; }
+#auth input, #profile input { min-width: 0; }
+#auth button:disabled { opacity: .7; cursor: wait; }
+#auth .password { gap: 0; }
+#logout [role=alert], #confirm [role=alert] { margin-top: 14px; }

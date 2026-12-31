@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
   <title>Nectors</title>
-  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="icon" href="./nectors.jpg" type="image/jpeg">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./demo.js"></script>
   <script defer src="./app.js"></script>
@@ -17,18 +17,28 @@
     <symbol id="link" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></symbol>
   </svg>
   <header>
-    <a class="brand" href="./"><img src="./mark.svg" alt="" width="39" height="39">Nectors</a>
+    <a class="brand" href="./"><img src="./nectors.jpg" alt="" width="39" height="39">Nectors</a>
     <nav hidden>
+      <div class="pages">
+        <a href="#home">Tasks</a>
+        <a href="#leaderboard">Leaderboard</a>
+        <a href="#points">Points</a>
+      </div>
       <button id="open-tweet"><svg aria-hidden="true"><use href="#plus"/></svg>Set Tweet</button>
-      <button id="open-settings" aria-label="Settings" title="Settings">
-        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 6 0 0 1 15 0"/></svg>
-      </button>
+      <div class="account">
+        <button id="account-button" aria-label="Account" aria-expanded="false" aria-controls="menu">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 6 0 0 1 15 0"/></svg>
+        </button>
+        <div id="menu" hidden>
+          <button id="open-profile">Profile</button>
+          <button id="open-logout">Log out</button>
+        </div>
+      </div>
     </nav>
   </header>
   <main>
     <section id="join">
       <div class="join-content">
-        <svg class="orbit" viewBox="-130 -85 260 170" aria-hidden="true"></svg>
         <h1>Join with X username</h1>
         <form id="join-form" novalidate>
           <label class="field">
@@ -41,17 +51,57 @@
       </div>
     </section>
     <section id="home" hidden>
-      <h1>Home</h1>
+      <h1>Tasks</h1>
       <div id="feed"></div>
       <div id="empty" hidden>
         <h2>No tweets yet</h2>
         <p>Use Set Tweet to share your first tweet.</p>
       </div>
     </section>
+    <section id="leaderboard" hidden>
+      <h1>Leaderboard</h1>
+      <ol id="ranking"></ol>
+    </section>
+    <section id="points" hidden>
+      <h1>Points</h1>
+      <div class="stats">
+        <div>Nectors<strong id="balance"></strong></div>
+        <div>Tasks completed<strong id="count"></strong></div>
+      </div>
+      <h2>Activity</h2>
+      <ul id="activity"></ul>
+    </section>
   </main>
+  <dialog id="auth" aria-labelledby="auth-heading">
+    <button class="dismiss" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <h2 id="auth-heading">Sign in</h2>
+    <form novalidate>
+      <label>X username<input id="identity" autocomplete="username" readonly></label>
+      <label for="password">Nectors password</label>
+      <div class="field password">
+        <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required autofocus aria-describedby="notice auth-error">
+        <button type="button" id="eye" aria-label="Show password">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M3 3L21 21" hidden/></svg>
+        </button>
+      </div>
+      <p id="notice">Browser demo only. Use a test password. Never enter your X password.</p>
+      <p role="alert" id="auth-error"></p>
+      <button type="submit">Continue</button>
+    </form>
+    <p class="switch"><span>New to Nectors?</span> <button id="mode">Sign up</button></p>
+  </dialog>
+  <dialog id="logout" aria-labelledby="logout-question">
+    <h2 id="logout-question">Do you want to log out?</h2>
+    <p role="alert"></p>
+    <div class="answers">
+      <button class="dismiss" autofocus>No</button>
+      <button id="leave">Yes</button>
+    </div>
+  </dialog>
   <template id="tweet-row">
     <article>
       <div class="author">
+        <small> Pinned · 30 Nectors</small>
         <h2 dir="auto"></h2>
         <p></p>
       </div>
@@ -59,20 +109,23 @@
       <button>Done</button>
     </article>
   </template>
-  <dialog id="settings" aria-labelledby="settings-heading">
+  <dialog id="profile" aria-labelledby="profile-heading">
     <button class="dismiss" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
-    <h2 id="settings-heading">Settings</h2>
+    <h2 id="profile-heading">Profile</h2>
     <form novalidate>
-      <label>X username<input id="handle" readonly></label>
       <label>Name<input id="name" placeholder="Your name" maxlength="40" autocomplete="nickname" autofocus required aria-describedby="name-error"></label>
+      <label>X username<input id="handle" readonly></label>
       <p role="alert" id="name-error"></p>
       <button type="submit">Save</button>
     </form>
-    <a href="./" class="switch">Switch account</a>
   </dialog>
-  <dialog id="tweet" aria-labelledby="tweet-heading">
+  <dialog id="tweet" aria-label="Set Tweet or Boost">
     <button class="dismiss" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
-    <h2 id="tweet-heading">Set Tweet</h2>
+    <div class="modes">
+      <button id="tweet-heading" aria-pressed="true">Set Tweet</button>
+      <button id="boost" aria-pressed="false">Boost</button>
+    </div>
+    <p id="cost" hidden>Pin your tweet for 500 Nectors. Each completion earns 30 Nectors.</p>
     <form novalidate>
       <label class="field">
         <svg aria-hidden="true"><use href="#link"/></svg>
