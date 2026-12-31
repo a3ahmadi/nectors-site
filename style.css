@@ -92,6 +92,22 @@ dialog [role=alert] { color: #ffabab; }
 #feed { margin-top: 26px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 15px; }
 article { padding: 22px 24px 22px 30px; border-radius: 18px; gap: 12px; }
 .author { margin-right: auto; min-width: 0; }
+article .author, .photo-picker { display: flex; align-items: center; gap: 14px; }
+.identity { min-width: 0; }
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #282828;
+  color: white;
+  font-size: 20px;
+  font-weight: bold;
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
 .author h2, .author p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .author h2 { font-size: 21px; letter-spacing: -.035em; text-align: left; }
 .author p { color: #aaa; font-size: 15px; margin-top: 4px; }
@@ -130,9 +146,13 @@ dialog form button { font-size: 17px; }
 #profile input { display: block; padding: 0 16px; }
 #profile input:read-only { color: #ccc; background: #202020; border-color: #444; }
 #profile button[type=submit] { margin-top: 6px; }
+.photo-picker { margin-bottom: 6px; }
+.photo-picker .avatar { width: 72px; font-size: 28px; }
+#upload { width: auto; height: 42px; padding: 0 16px; font-size: 15px; background: transparent; color: white; }
+#upload:hover { background: #222; }
 .switch { display: block; width: fit-content; margin: 22px auto 0; font-size: 14px; color: #ccc; }
 #mode:hover { text-decoration: underline; }
-#confirm h2 { max-width: 295px; line-height: 1.18; }
+#confirm h2, #insufficient h2 { max-width: 295px; line-height: 1.18; }
 .answers { gap: 14px; margin-top: 28px; }
 .answers button { flex: 1; border-radius: 13px; height: 50px; }
 @media (max-width: 560px) {
@@ -150,15 +170,14 @@ dialog form button { font-size: 17px; }
   .field { padding: 0 16px; }
   article { padding: 18px 14px 18px 18px; gap: 8px; border-radius: 15px; }
   article a, article button { width: 70px; height: 38px; font-size: 14px; }
+  article .author { gap: 9px; }
+  article .avatar { width: 38px; font-size: 16px; }
   .author h2 { font-size: 18px; }
   .author p { font-size: 13px; }
   dialog { padding: 25px; }
   dialog > .dismiss { top: 20px; right: 18px; }
 }
-@media (max-width: 370px) {
-  #open-tweet svg { display: none; }
-  .brand { font-size: 19px; }
-  nav button { padding: 0 10px; }
+@media (max-width: 440px) {
   article { flex-wrap: wrap; }
   .author { width: 100%; margin-bottom: 6px; }
   article a, article button { flex: 1; }
@@ -229,6 +248,9 @@ li a { font-weight: bold; text-decoration: underline; text-underline-offset: 3px
   .brand { font-size: 18px; }
   .pages a { padding: 9px 6px; }
   .stats div { padding: 14px 8px; font-size: 12px; }
+}
+@media (max-width: 370px) {
+  nav button { padding: 0 10px; }
 }
 #auth form label, #profile label { display: grid; gap: 7px; }
 

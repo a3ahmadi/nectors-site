@@ -15,10 +15,22 @@ function tweetLink(value) {
   }
 }
 
+function showAvatar(container, profile) {
+  if (!profile.photo) {
+    container.textContent = Array.from(profile.name)[0].toUpperCase();
+    return;
+  }
+  const image = new Image();
+  image.alt = '';
+  image.src = profile.photo;
+  container.replaceChildren(image);
+}
+
 function renderFeed({ profile, feed, total }) {
   $('#handle').value = '@' + profile.handle;
   const rows = feed.map(({ author, url, id, boost }) => {
     const row = $('#tweet-row').content.cloneNode(true);
+    showAvatar(row.querySelector('.avatar'), author);
     row.querySelector('small').hidden = !boost;
     row.querySelector('article').classList.toggle('pinned', !!boost);
     row.querySelector('h2').textContent = author.name;
@@ -107,6 +119,10 @@ async function update(dialog, action) {
   if (dialog.id === 'auth') $('#mode').disabled = true;
   try {
     const error = await action();
+    if (error === demo.insufficient) {
+      $('#insufficient').showModal();
+      return;
+    }
     if (error) {
       dialog.querySelector('[role=alert]').textContent = error;
       return;
@@ -206,21 +222,63 @@ document.querySelectorAll('dialog').forEach(dialog => {
   });
   dialog.onclose = () => {
     if (dialog.id === 'auth') $('#password').value = '';
-    dialog.querySelector('[role=alert]').textContent = '';
+    const alert = dialog.querySelector('[role=alert]');
+    if (alert) alert.textContent = '';
     dialog.querySelector('[aria-invalid]')?.removeAttribute('aria-invalid');
   };
 });
 
+const photoInput = $('#photo');
+const upload = $('#upload');
+const saveProfile = $('#profile button[type=submit]');
+let pendingPhoto;
+
 $('#open-profile').onclick = () => {
-  $('#name').value = demo.home().profile.name;
+  const { profile } = demo.home();
+  $('#name').value = profile.name;
+  photoInput.value = '';
+  pendingPhoto = null;
+  showAvatar($('#profile .avatar'), profile);
   $('#profile').showModal();
+};
+
+upload.onclick = () => photoInput.click();
+photoInput.onchange = async () => {
+  const file = photoInput.files[0];
+  if (!file) return;
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    return validate(upload, 'Choose a JPG, PNG or WebP image.');
+  }
+  upload.disabled = true;
+  saveProfile.disabled = true;
+  try {
+    const bitmap = await createImageBitmap(file);
+    // Keep a small, square thumbnail in browser storage, even for large phone photos.
+    const canvas = document.createElement('canvas');
+    const size = 192;
+    canvas.width = canvas.height = size;
+    const side = Math.min(bitmap.width, bitmap.height);
+    const x = (bitmap.width - side) / 2;
+    const y = (bitmap.height - side) / 2;
+    canvas.getContext('2d').drawImage(bitmap, x, y, side, side, 0, 0, size, size);
+    bitmap.close();
+    pendingPhoto = canvas.toDataURL('image/webp', 0.85);
+    showAvatar($('#profile .avatar'), { photo: pendingPhoto });
+    upload.removeAttribute('aria-invalid');
+  } catch {
+    validate(upload, 'Could not open this image. Choose a different photo.');
+  } finally {
+    upload.disabled = false;
+    saveProfile.disabled = false;
+    photoInput.value = '';
+  }
 };
 
 $('#profile form').onsubmit = event => {
   event.preventDefault();
   const name = $('#name').value.trim();
   if (!name) return validate($('#name'), 'Enter your name.');
-  update($('#profile'), () => demo.rename(name));
+  update($('#profile'), () => demo.updateProfile(name, pendingPhoto));
 };
 
 function setBoost(boost) {

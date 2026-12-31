@@ -6,6 +6,7 @@ const demo = (() => {
   const save = data => localStorage.setItem(key, JSON.stringify(data));
   const user = () => sessionStorage.getItem(tabKey);
   const cost = 500;
+  const insufficient = Symbol('insufficient balance');
 
   async function verifier(password, salt) {
     const encoder = new TextEncoder();
@@ -41,7 +42,7 @@ const demo = (() => {
   }
 
   return {
-    key, cost,
+    key, cost, insufficient,
     async authenticate(handle, password, signup) {
       const id = '@' + handle.toLowerCase();
       const existing = read().profiles[id];
@@ -84,21 +85,26 @@ const demo = (() => {
         .sort((a, b) => b.points - a.points || a.handle.localeCompare(b.handle));
       return { profile, feed, ranking, total: tweets.length, points: balance(profile) };
     },
-    rename(name) {
+    updateProfile(name, photo) {
       return change((data, profile) => {
-        if (profile.name === name) return;
-        profile.name = name;
-        record(profile, 'Name changed to ' + name);
+        if (profile.name !== name) {
+          profile.name = name;
+          record(profile, 'Name changed to ' + name);
+        }
+        if (photo) {
+          profile.photo = photo;
+          record(profile, 'Profile photo updated');
+        }
       });
     },
     post(url, boost) {
       return change((data, profile) => {
+        if (boost && balance(profile) < cost) return insufficient;
         const status = statusId(url);
         const existing = data.tweets.find(tweet => statusId(tweet.url) === status);
         if (existing && (!boost || existing.boost || existing.owner !== user())) {
           return 'This tweet is already in the feed.';
         }
-        if (boost && balance(profile) < cost) return 'You need 500 Nectors to boost a tweet.';
         if (existing) data.tweets.splice(data.tweets.indexOf(existing), 1);
         const id = existing?.id || crypto.randomUUID();
         data.tweets.unshift({ id, owner: user(), url, boost });
